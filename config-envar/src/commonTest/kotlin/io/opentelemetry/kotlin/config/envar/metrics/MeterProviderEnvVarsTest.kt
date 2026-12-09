@@ -58,7 +58,7 @@ internal class MeterProviderEnvVarsTest {
 
     @Test
     fun `should leave readers unset for known but unsupported exporters`() {
-        listOf("otlp", "logging").forEach { name ->
+        listOf("otlp", "otlp/stdout", "logging").forEach { name ->
             val warnings = mutableListOf<EnvVarReadWarning>()
             val env = mapOf(MeterProviderEnvVars.METRICS_EXPORTER to name)
             assertEquals(MeterProviderBehavior(), toBehavior(env::get, warnings::add))

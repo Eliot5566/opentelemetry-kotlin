@@ -21,7 +21,7 @@ import io.opentelemetry.kotlin.config.envar.reader.ReportingEnvVarReader
  * meter provider behavior, or null when none of them is set.
  *
  * `console` adds a periodic reader with a console exporter, and `prometheus` adds a pull reader with a
- * Prometheus exporter. `none` configures no readers. `otlp` and `logging` are known but not supported yet, so they
+ * Prometheus exporter. `none` configures no readers. `otlp`, `otlp/stdout` and `logging` are known but not supported yet, so they
  * are left unset. Unknown names are ignored and reported as warnings.
  *
  * https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#exporter-selection
@@ -101,6 +101,6 @@ class MeterProviderEnvVars(
         private const val CONSOLE = "console"
         private const val PROMETHEUS = "prometheus"
         private const val NONE = "none"
-        private val KNOWN_EXPORTERS = setOf(CONSOLE, PROMETHEUS, NONE, "otlp", "logging")
+        private val KNOWN_EXPORTERS = setOf(CONSOLE, PROMETHEUS, NONE, "otlp", "otlp/stdout", "logging")
     }
 }
