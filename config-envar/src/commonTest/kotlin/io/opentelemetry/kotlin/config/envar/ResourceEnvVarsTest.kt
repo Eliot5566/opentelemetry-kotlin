@@ -53,6 +53,15 @@ internal class ResourceEnvVarsTest {
     }
 
     @Test
+    fun `should keep raw non-ASCII text next to percent-encoded text`() {
+        val behavior = toBehavior(
+            mapOf(ResourceEnvVars.RESOURCE_ATTRIBUTES to "city=café%20crème"),
+        )
+
+        assertEquals(mapOf("city" to "café crème"), behavior?.attributes)
+    }
+
+    @Test
     fun `should trim optional whitespace around delimiters`() {
         val behavior = toBehavior(
             mapOf(ResourceEnvVars.RESOURCE_ATTRIBUTES to " region = eu , version = 1.2 "),

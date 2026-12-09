@@ -3,6 +3,7 @@ package io.opentelemetry.kotlin.propagation.utils
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class ResourceAttributesParserTest {
 
@@ -47,5 +48,21 @@ internal class ResourceAttributesParserTest {
         ).forEach { value ->
             assertNull(parseResourceAttributes(value))
         }
+    }
+
+    @Test
+    fun keepsRawAndPercentEncodedUtf8() {
+        assertEquals(
+            mapOf("city" to "café", "drink" to "café au lait", "émoji" to "😀", "mixed" to "naïve 100%"),
+            parseResourceAttributes("city=café,drink=caf%C3%A9%20au%20lait,%C3%A9moji=😀,mixed=naïve%20100%25"),
+        )
+    }
+
+    @Test
+    fun reportsWhyAValueIsRejected() {
+        val reasons = mutableListOf<String>()
+        assertNull(parseResourceAttributes("ok=v,café=%ZZ", reasons::add))
+        assertEquals(1, reasons.size)
+        assertTrue(reasons.single().contains("café"))
     }
 }

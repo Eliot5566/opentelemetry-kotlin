@@ -9,11 +9,7 @@ import io.opentelemetry.kotlin.error.NoopSdkErrorHandler
 import io.opentelemetry.kotlin.error.SdkError
 import io.opentelemetry.kotlin.error.SdkErrorHandler
 import io.opentelemetry.kotlin.error.SdkErrorSeverity
-
-private const val ENTRY_DELIMITER = ','
-private const val KEY_VALUE_DELIMITER = '='
-private const val SPACE = ' '
-private const val HORIZONTAL_TAB = '\t'
+import io.opentelemetry.kotlin.propagation.utils.parseResourceAttributes
 
 /**
  * Maps the `resource` section of a declarative config file onto the behavior it supplies.
@@ -56,49 +52,13 @@ fun Resource.toBehavior(
  * partially accepted.
  *
  * Both keys and values may be percent-encoded. An empty key or a missing `=` separator makes the
- * entire value malformed.
+ * entire value malformed. Parsing is shared with `OTEL_RESOURCE_ATTRIBUTES`.
  */
 private fun parseAttributesList(
     raw: String,
     sdkErrorHandler: SdkErrorHandler,
-): Map<String, Any>? {
-    val result = mutableMapOf<String, String>()
-    for (rawEntry in raw.split(ENTRY_DELIMITER)) {
-        val entry = rawEntry.trim(SPACE, HORIZONTAL_TAB)
-        if (entry.isEmpty()) {
-            continue
-        }
-        val separatorIndex = entry.indexOf(KEY_VALUE_DELIMITER)
-        if (separatorIndex <= 0) {
-            sdkErrorHandler.reportAttributesListError(
-                "Invalid attributes_list entry \"$entry\": missing or empty key before '='. " +
-                    "The entire attributes_list value is discarded."
-            )
-            return null
-        }
-        val rawKey = entry.substring(0, separatorIndex).trim(SPACE, HORIZONTAL_TAB)
-        val rawValue = entry.substring(separatorIndex + 1).trim(SPACE, HORIZONTAL_TAB)
-
-        val key = percentDecode(rawKey)
-        if (key.isNullOrEmpty()) {
-            sdkErrorHandler.reportAttributesListError(
-                "Invalid attributes_list entry: key \"$rawKey\" is empty after percent-decoding. " +
-                    "The entire attributes_list value is discarded."
-            )
-            return null
-        }
-        val value = percentDecode(rawValue)
-        if (value == null) {
-            sdkErrorHandler.reportAttributesListError(
-                "Invalid attributes_list entry: value for key \"$key\" contains a malformed " +
-                    "percent-encoded sequence. " +
-                    "The entire attributes_list value is discarded."
-            )
-            return null
-        }
-        result[key] = value
-    }
-    return result
+): Map<String, Any>? = parseResourceAttributes(raw) { reason ->
+    sdkErrorHandler.reportAttributesListError("$reason The entire attributes_list value is discarded.")
 }
 
 /**
@@ -200,45 +160,6 @@ private fun <T : Any> coerceList(rawValue: Any, transform: (Any) -> T?): List<T>
         }
         transform(item) ?: return null
     }
-}
-
-/**
- * Decodes `%HH` percent-encoded sequences in [value].
- * Returns `null` if a malformed sequence is encountered.
- */
-private fun percentDecode(value: String): String? {
-    if (!value.contains('%')) {
-        return value
-    }
-    val bytes = ByteArray(value.length)
-    var pos = 0
-    var i = 0
-    while (i < value.length) {
-        val c = value[i]
-        if (c == '%') {
-            if (i + 2 >= value.length) {
-                return null
-            }
-            val hi = hexDigitValue(value[i + 1])
-            val lo = hexDigitValue(value[i + 2])
-            if (hi < 0 || lo < 0) {
-                return null
-            }
-            bytes[pos++] = ((hi shl 4) or lo).toByte()
-            i += 3
-        } else {
-            bytes[pos++] = c.code.toByte()
-            i++
-        }
-    }
-    return bytes.decodeToString(0, pos)
-}
-
-private fun hexDigitValue(c: Char): Int = when (c) {
-    in '0'..'9' -> c - '0'
-    in 'a'..'f' -> c - 'a' + 10
-    in 'A'..'F' -> c - 'A' + 10
-    else -> -1
 }
 
 private fun SdkErrorHandler.reportAttributesListError(message: String) {

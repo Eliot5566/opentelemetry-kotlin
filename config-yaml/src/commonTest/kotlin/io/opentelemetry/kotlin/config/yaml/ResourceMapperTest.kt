@@ -50,6 +50,13 @@ internal class ResourceMapperTest {
     }
 
     @Test
+    fun mapsAttributesListWithNonAsciiAndPercentEncoding() {
+        val resource = Resource(attributesList = "city=café,drink=caf%C3%A9%20au%20lait")
+        val behavior = resource.toBehavior()
+        assertEquals(mapOf("city" to "café", "drink" to "café au lait"), behavior.attributes)
+    }
+
+    @Test
     fun mapsSchemaUrl() {
         val resource = Resource(schemaUrl = "https://opentelemetry.io/schemas/1.37.0")
         val behavior = resource.toBehavior()
