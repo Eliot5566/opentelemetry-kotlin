@@ -50,4 +50,14 @@ internal class MeterProviderBehaviorTest {
             lower.mergeWith(MeterProviderBehavior(readers = emptyList())).readers,
         )
     }
+
+    @Test
+    fun higherLayerExemplarFilterWins() {
+        val lower = MeterProviderBehavior(exemplarFilter = ExemplarFilterBehavior.TRACE_BASED)
+        assertEquals(
+            ExemplarFilterBehavior.ALWAYS_OFF,
+            lower.mergeWith(MeterProviderBehavior(exemplarFilter = ExemplarFilterBehavior.ALWAYS_OFF)).exemplarFilter,
+        )
+        assertEquals(ExemplarFilterBehavior.TRACE_BASED, lower.mergeWith(MeterProviderBehavior()).exemplarFilter)
+    }
 }

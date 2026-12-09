@@ -17,8 +17,16 @@ data class MeterProviderBehavior(
      * no readers.
      */
     val readers: List<MetricReaderBehavior>? = null,
+
+    /**
+     * Which measurements may become exemplars.
+     *
+     * https://opentelemetry.io/docs/specs/otel/metrics/sdk/#exemplarfilter
+     */
+    val exemplarFilter: ExemplarFilterBehavior? = null,
 ) : Behavior<MeterProviderBehavior> {
     override fun mergeWith(higher: MeterProviderBehavior): MeterProviderBehavior = copy(
         readers = higher.readers ?: readers,
+        exemplarFilter = higher.exemplarFilter ?: exemplarFilter,
     )
 }

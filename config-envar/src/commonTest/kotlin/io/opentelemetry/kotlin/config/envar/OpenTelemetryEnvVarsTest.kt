@@ -12,6 +12,7 @@ import io.opentelemetry.kotlin.behavior.logging.LogRecordExporterBehavior
 import io.opentelemetry.kotlin.behavior.logging.LogRecordLimitsBehavior
 import io.opentelemetry.kotlin.behavior.logging.LogRecordProcessorBehavior
 import io.opentelemetry.kotlin.behavior.logging.LoggerProviderBehavior
+import io.opentelemetry.kotlin.behavior.metrics.MeterProviderBehavior
 import io.opentelemetry.kotlin.behavior.tracing.BatchSpanProcessorBehavior
 import io.opentelemetry.kotlin.behavior.tracing.SamplerBehavior
 import io.opentelemetry.kotlin.behavior.tracing.SpanExporterBehavior
@@ -20,6 +21,7 @@ import io.opentelemetry.kotlin.behavior.tracing.SpanProcessorBehavior
 import io.opentelemetry.kotlin.behavior.tracing.TracerProviderBehavior
 import io.opentelemetry.kotlin.config.envar.logging.LogRecordExporterEnvVars
 import io.opentelemetry.kotlin.config.envar.logging.LogRecordLimitsEnvVars
+import io.opentelemetry.kotlin.config.envar.metrics.MeterProviderEnvVars
 import io.opentelemetry.kotlin.config.envar.reader.EnvVarReadWarning
 import io.opentelemetry.kotlin.config.envar.reader.reportingEnvVarReader
 import io.opentelemetry.kotlin.config.envar.tracing.SamplerEnvVars
@@ -177,6 +179,12 @@ internal class OpenTelemetryEnvVarsTest {
 
         )
         assertEquals(expected, toBehavior(getEnvVar = { null }))
+    }
+
+    @Test
+    fun `should map metrics env vars`() {
+        val env = mapOf(MeterProviderEnvVars.METRICS_EXPORTER to "none")
+        assertEquals(MeterProviderBehavior(readers = emptyList()), toBehavior(env::get).meterProvider)
     }
 
     @Test
