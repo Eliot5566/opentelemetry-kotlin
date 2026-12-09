@@ -20,9 +20,10 @@ import io.opentelemetry.kotlin.config.envar.reader.ReportingEnvVarReader
  * Maps `OTEL_METRICS_EXPORTER`, `OTEL_METRICS_EXEMPLAR_FILTER` and `OTEL_METRIC_EXPORT_MAX_BATCH_SIZE` onto
  * meter provider behavior, or null when none of them is set.
  *
- * `console` adds a periodic reader with a console exporter, and `prometheus` adds a pull reader with a
- * Prometheus exporter. `none` configures no readers. `otlp`, `otlp/stdout` and `logging` are known but not supported yet, so they
- * are left unset. Unknown names are ignored and reported as warnings.
+ * `console` adds a periodic reader with a console exporter, and `prometheus` adds a pull reader
+ * with a Prometheus exporter. `none` configures no readers. `otlp`, `otlp/stdout` and `logging`
+ * are known but not supported yet, so they are left unset. Unknown names are ignored and reported
+ * as warnings.
  *
  * https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#exporter-selection
  * https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#exemplar
