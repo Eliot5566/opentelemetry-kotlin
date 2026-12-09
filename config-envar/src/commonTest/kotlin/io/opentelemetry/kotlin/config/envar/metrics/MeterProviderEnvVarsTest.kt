@@ -31,7 +31,7 @@ internal class MeterProviderEnvVarsTest {
 
     @Test
     fun `should leave meter provider unset when environment configures nothing`() {
-        assertNull(toBehavior { null })
+        assertNull(toBehavior(getEnvVar = { null }))
     }
 
     @Test
