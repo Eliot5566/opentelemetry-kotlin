@@ -33,6 +33,10 @@ private const val CANCELLATION_TIMEOUT_MS = 500L
 internal const val MAX_QUEUE_ENTRIES = 2048
 private const val MAX_JITTER_MS = 100L
 
+// Each backoff interval is scaled by a random factor in this range, as opentelemetry-java does.
+private const val MIN_BACKOFF_JITTER = 0.8
+private const val MAX_BACKOFF_JITTER = 1.2
+
 private data class EndpointRetryState(
     var blockedUntil: ComparableTimeMark? = null,
     var epoch: Long = 0,
@@ -290,8 +294,9 @@ internal class TelemetryExporter<T>(
         mutex.withLock {
             if (epoch == state.epoch) {
                 // Only the first failure from the current epoch advances the backoff and epoch.
-                // Use the server's Retry-After when present; otherwise use the current backoff.
-                val candidate = timeSource.markNow() + (retryAfterMs ?: state.nextBackoffMs).milliseconds
+                // Use the server's Retry-After when present; otherwise use the current backoff with jitter.
+                val backoffMs = retryAfterMs ?: jittered(state.nextBackoffMs)
+                val candidate = timeSource.markNow() + backoffMs.milliseconds
                 // Never shorten an existing endpoint cooldown.
                 state.blockedUntil = state.blockedUntil?.let { maxOf(it, candidate) } ?: candidate
                 state.nextBackoffMs = (state.nextBackoffMs * 2).coerceAtMost(maxAttemptIntervalMs)
@@ -313,6 +318,14 @@ internal class TelemetryExporter<T>(
             workAvailable.trySend(Unit)
         }
     }
+
+    /**
+     * Randomises a backoff interval so that clients backing off together don't retry in lockstep.
+     * https://opentelemetry.io/docs/specs/otel/protocol/exporter/#retry
+     */
+    private fun jittered(backoffMs: Long): Long =
+        (backoffMs * random.nextDouble(MIN_BACKOFF_JITTER, MAX_BACKOFF_JITTER)).toLong()
+            .coerceAtMost(maxAttemptIntervalMs).coerceAtLeast(0)
 
     /**
      * Enqueues telemetry for asynchronous export.

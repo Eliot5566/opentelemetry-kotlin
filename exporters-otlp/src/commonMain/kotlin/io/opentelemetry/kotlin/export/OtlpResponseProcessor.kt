@@ -3,8 +3,12 @@ package io.opentelemetry.kotlin.export
 import io.opentelemetry.kotlin.error.SdkErrorHandler
 import io.opentelemetry.kotlin.error.reportUserCodeError
 
+/**
+ * The OTLP/HTTP status codes a client should retry, honouring Retry-After when the server sends it.
+ * https://opentelemetry.io/docs/specs/otlp/#retryable-response-codes
+ */
 internal fun isRetryableStatus(statusCode: Int): Boolean =
-    statusCode == 429 || statusCode == 502 || statusCode == 503 || statusCode == 504
+    statusCode == 408 || statusCode == 429 || statusCode == 502 || statusCode == 503 || statusCode == 504
 
 /**
  * Classifies a transport-independent [OtlpHttpResponse] according to the OTLP/HTTP spec:
